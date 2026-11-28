@@ -391,25 +391,5 @@ html, body {
   margin: 0 0 12px 0;
 }
 
-/* Independent initiative gauges */
-.player-ap {
-  display: block;
-  width: 100%;
-  height: 10px;
-  accent-color: #3174aa;
-}
-.ap-bar {
-  position: absolute;
-  bottom: 1px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 28px;
-  height: 5px;
-  border: 1px solid #000;
-  background: #fff;
-}
-.ap-fill {
-  height: 100%;
-  background: #3174aa;
-}
+/* Allow the predicted initiative order to wrap on narrow screens. */
 .debug { white-space: pre-wrap; }

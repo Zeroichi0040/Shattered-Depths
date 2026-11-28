@@ -488,42 +488,46 @@ function makeSprite(role, enemy) {
 
     bar.appendChild(fill);
     wrap.appendChild(bar);
-
-    const gauge = document.createElement('div');
-    gauge.className = 'ap-bar';
-    gauge.setAttribute('role', 'progressbar');
-    gauge.setAttribute('aria-label', enemy.label + ' action gauge');
-    gauge.setAttribute('aria-valuenow', String(apPercent(enemy)));
-    gauge.setAttribute('aria-valuemin', '0');
-    gauge.setAttribute('aria-valuemax', '100');
-    const apFill = document.createElement('div');
-    apFill.className = 'ap-fill';
-    apFill.style.width = (enemy.currentAp * 100) + '%';
-    gauge.appendChild(apFill);
-    wrap.appendChild(gauge);
   }
 
   return wrap;
 }
 
-function apPercent(actor) {
-  // Do not display 100% until the actor is actually ready.
-  return Math.floor(actor.currentAp * 100);
+function formatAp(actor) {
+  // Keep an almost-ready actor from appearing to have a full gauge.
+  return (actor.currentAp === AP_THRESHOLD ? 1 :
+    Math.min(0.99, Math.floor(actor.currentAp * 100 + 1e-9) / 100)).toFixed(2);
 }
 
 function renderSidebar() {
   const p = game.player;
   el.playerHp.textContent = `HP: ${Math.max(0, p.hp)} / ${p.maxHp}`;
-  document.getElementById('player-ap').value = p.currentAp * 100;
-  document.getElementById('player-ap-text').textContent = `AP: ${apPercent(p)}%`;
 }
 
 function renderDebug() {
   const actors = [game.player, ...game.enemies].filter(a => a.hp > 0);
-  const parts = actors.map(a => `${a.label}: ${apPercent(a)}%`);
-  const status = game.over ? 'Encounter ended' :
-    game.readyActor ? `Acting: ${game.readyActor.label}` : 'Advancing initiative';
-  el.debug.textContent = parts.join(' | ') + '\n' + status;
+  const values = document.createElement('div');
+  values.textContent = actors.map(a => `${a.label}: ${formatAp(a)}`).join(' | ') || '—';
+
+  const next = document.createElement('div');
+  next.append('Next: ');
+  if (game.over) {
+    next.append('—');
+  } else {
+    const order = predictActionOrder(actors);
+    order.forEach((label, i) => {
+      if (i > 0) next.append(' → ');
+      if (i === 0 && game.readyActor?.label === label) {
+        const active = document.createElement('b');
+        active.textContent = label;
+        next.append(active);
+      } else {
+        next.append(label);
+      }
+    });
+  }
+  next.title = 'Predicted action order at current AP rates; recalculated after each action.';
+  el.debug.replaceChildren(values, next);
 }
 
 /* =========================================================================

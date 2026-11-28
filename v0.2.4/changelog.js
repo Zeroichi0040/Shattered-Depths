@@ -61,19 +61,20 @@ const CHANGELOG = [
     title: 'Independent AP gauges',
     summary: [
       { tag: 'Change', text: 'Actions now follow individual AP gauges instead of a fixed round schedule.' },
-      { tag: 'New', text: 'The player and each rat have visible AP gauges. Faster actors reach readiness more often.' },
+      { tag: 'New', text: 'Numerical AP and a live forecast of upcoming actions replace the fixed round schedule display.' },
       { tag: 'Fix', text: 'Clearing the last enemy ends the encounter immediately.' },
     ],
     tech: [
       'Initiative advances directly to the next full gauge using virtual time; it never depends on animation delay or frame rate.',
       'A full gauge is one action. The acting character resets to zero while other gauges retain their accumulated progress.',
-      'Player input pauses all gauge progression. The previous hold-to-move behavior is preserved.',
+      'Player input pauses all AP progression. The previous hold-to-move behavior is preserved.',
     ],
     dev: [
       { heading: 'Initiative rules', items: [
         'All actors start at zero. AP rates remain 1.0 by default, preserving the existing equal-speed pacing.',
         'Simultaneous readiness favors the player, then enemies in spawn order. Other ready actors retain their full gauge.',
         'Moves, bump attacks, blocked moves and waiting still consume one full gauge.',
+        'The next eight actions are predicted by running the initiative formula on copies of the current actors. The forecast is not a locked schedule and is recalculated as actors act or die.',
         'No variable action costs or real-time input pressure were added; this is the baseline Black Souls-inspired initiative model.',
       ]},
     ],

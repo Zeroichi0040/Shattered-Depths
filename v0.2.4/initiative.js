@@ -29,6 +29,19 @@ function spendAction(actor) {
   actor.currentAp = 0;
 }
 
+function predictActionOrder(actors, count = 8) {
+  // Work on copies: rendering must never advance the actual encounter.
+  const copies = actors.map(actor => ({ ...actor }));
+  const order = [];
+  for (let i = 0; i < count; i++) {
+    const actor = selectReadyActor(copies);
+    if (!actor) break;
+    order.push(actor.label);
+    spendAction(actor);
+  }
+  return order;
+}
+
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { selectReadyActor, spendAction };
+  module.exports = { selectReadyActor, spendAction, predictActionOrder };
 }
